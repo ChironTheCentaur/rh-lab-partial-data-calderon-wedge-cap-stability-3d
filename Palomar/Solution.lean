@@ -249,9 +249,18 @@ private lemma mem_H10Box3_iff {L : ℝ} (hL : 0 < L) (U : H1Ambient L) :
         ⟨e, he, hb, rfl⟩, (eq_embH1_of_isH1Jet hL (he.of_le (by norm_num)) hjet).symm⟩
     · rintro ⟨W, ⟨e, he, hb, rfl⟩, rfl⟩
       exact ⟨e, he, hb, isH1Jet_embH1 hL (he.of_le (by norm_num))⟩
-  change U' ∈ closure _ ↔ _
-  rw [hset]
-  exact mem_closure_ext_h10Pre_iff hL U'
+  have hcl_eq : closure ({ V : MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H1Ambient L |
+        ∃ (e : R3 → ℝ), ContDiff ℝ 2 e ∧ VanishesBoxBdryR L e ∧ IsH1Jet L e V }) =
+      closure (Subtype.val '' (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.h10Pre L hL :
+        Set (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H1Box3 L))) :=
+    congrArg closure hset
+  have hiff : U' ∈ closure ({ V : MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H1Ambient L |
+        ∃ (e : R3 → ℝ), ContDiff ℝ 2 e ∧ VanishesBoxBdryR L e ∧ IsH1Jet L e V }) ↔
+      ∃ hU : U' ∈ MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H1Box3 L,
+        (⟨U', hU⟩ : MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H1Box3 L) ∈
+          MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H10Box3 L hL := by
+    rw [hcl_eq]; exact mem_closure_ext_h10Pre_iff hL U'
+  exact hiff
 
 private lemma isWeakH1AnisoHarmonic_iff {L : ℝ} (hL : 0 < L) (A : AnisoMatR 3) (U : H1Ambient L) :
     IsWeakH1AnisoHarmonic L A U ↔
@@ -307,8 +316,6 @@ theorem tiny_patch_two_face_no_collar_calderon_3D_H1
       MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.weakAnisoDirichletLift_harmonic hL hc_min hc₂ hE₂ G⟩)
     ((mem_H10Box3_iff hL (U₂.1 - G.1)).mpr ⟨(U₂ - G).2,
       MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.weakAnisoDirichletLift_sub_mem hL hc_min hc₂ hE₂ G⟩)
-  rw [MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.weakAnisoDtNPairing_eq_left,
-    MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.weakAnisoDtNPairing_eq_left]
   exact h1
 
 theorem plane_cap_tiny_patch_calderon_3D_interior {s r L δ b₀ : ℝ} (hs : 0 < s) (hr : r ≠ 0)
@@ -357,8 +364,8 @@ private lemma patchTest_vanishes_outside_front {R L : ℝ} (hR : 0 < R) (hRL : 2
     · ring
     · rw [abs_mul, abs_inv, abs_of_pos hr0, inv_mul_eq_div, one_le_div hr0]
       have htri : |x 1| - |y₀.1| ≤ |x 1 - y₀.1| := abs_sub_abs_le_abs_sub _ _
-      unfold MathlibExt.Analysis.Scattering.PartialDataSingleFaceLoss3D.frontR₃
-        MathlibExt.Analysis.Scattering.PartialDataSingleFaceLoss3D.lossUnit at hy1 hr ⊢
+      unfold MathlibExt.Analysis.Scattering.PartialDataSingleFaceLoss3D.frontR₃ at hy1
+      unfold MathlibExt.Analysis.Scattering.PartialDataSingleFaceLoss3D.lossUnit at hr
       linarith
   have hzero_y2 : ∀ x : R3, |x 2| = L / 2 →
       MathlibExt.Analysis.Scattering.SlabFacePairing3D.bumpTest r y₀.2 (x 2) = 0 := fun x hx => by
@@ -367,16 +374,22 @@ private lemma patchTest_vanishes_outside_front {R L : ℝ} (hR : 0 < R) (hRL : 2
     · ring
     · rw [abs_mul, abs_inv, abs_of_pos hr0, inv_mul_eq_div, one_le_div hr0]
       have htri : |x 2| - |y₀.2| ≤ |x 2 - y₀.2| := abs_sub_abs_le_abs_sub _ _
-      unfold MathlibExt.Analysis.Scattering.PartialDataSingleFaceLoss3D.frontR₃
-        MathlibExt.Analysis.Scattering.PartialDataSingleFaceLoss3D.lossUnit at hy2 hr ⊢
+      unfold MathlibExt.Analysis.Scattering.PartialDataSingleFaceLoss3D.frontR₃ at hy2
+      unfold MathlibExt.Analysis.Scattering.PartialDataSingleFaceLoss3D.lossUnit at hr
       linarith
   have hcoord : ∀ (j : Fin 3) (t : ℝ) (y : Fin 2 → ℝ),
       boxPoint b3 j t y j = t := fun j t y => by
-    have h := MathlibExt.Analysis.Scattering.BoxGreensAlessandriniDtN.boxPoint_inner_same b3 j t y
+    have h : ⟪b3 j, boxPoint b3 j t y⟫ = t := by
+      change ⟪b3 j, b3.repr.symm (WithLp.toLp 2 (j.insertNth t y))⟫ = t
+      rw [← b3.repr_apply_apply, LinearIsometryEquiv.apply_symm_apply]
+      exact Fin.insertNth_apply_same j t y
     simpa [b3, EuclideanSpace.basisFun_apply, EuclideanSpace.inner_single_left] using h
   have hother : ∀ (j : Fin 3) (t : ℝ) (y : Fin 2 → ℝ) (k : Fin 2),
       boxPoint b3 j t y (j.succAbove k) = y k := fun j t y k => by
-    have h := MathlibExt.Analysis.Scattering.BoxGreensAlessandriniDtN.boxPoint_inner_succAbove b3 j t y k
+    have h : ⟪b3 (j.succAbove k), boxPoint b3 j t y⟫ = y k := by
+      change ⟪b3 (j.succAbove k), b3.repr.symm (WithLp.toLp 2 (j.insertNth t y))⟫ = y k
+      rw [← b3.repr_apply_apply, LinearIsometryEquiv.apply_symm_apply]
+      exact Fin.insertNth_apply_succAbove j t y k
     simpa [b3, EuclideanSpace.basisFun_apply, EuclideanSpace.inner_single_left] using h
   have hpt : ∀ x : R3, (x 0 = -L / 2 ∨ |x 1| = L / 2 ∨ |x 2| = L / 2) →
       MathlibExt.Analysis.Scattering.SlabFaceAssembly3D.patchTest L
@@ -391,8 +404,9 @@ private lemma patchTest_vanishes_outside_front {R L : ℝ} (hR : 0 < R) (hRL : 2
       rw [hzero_y2 x h2]; ring
   intro i y hy
   have hL : 0 < L := by linarith
-  fin_cases i
-  · constructor
+  match i with
+  | ⟨0, _⟩ =>
+    constructor
     · intro _
       exact hpt _ (Or.inl (hcoord 0 (-L / 2) y))
     · intro hnot
@@ -408,12 +422,14 @@ private lemma patchTest_vanishes_outside_front {R L : ℝ} (hR : 0 < R) (hRL : 2
         · exact absurd ⟨h0, by rwa [h1], by rwa [h2]⟩ hnot
         · exact hpt _ (Or.inr (Or.inr (by rw [h2]; exact le_antisymm hle2 (not_lt.mp h2lt))))
       · exact hpt _ (Or.inr (Or.inl (by rw [h1]; exact le_antisymm hle1 (not_lt.mp h1lt))))
-  · constructor
+  | ⟨1, _⟩ =>
+    constructor
     · intro _
       exact hpt _ (Or.inr (Or.inl (by rw [hcoord 1 (-L / 2) y, neg_div, abs_neg, abs_of_pos (by linarith)])))
     · intro _
       exact hpt _ (Or.inr (Or.inl (by rw [hcoord 1 (L / 2) y, abs_of_pos (by linarith)])))
-  · constructor
+  | ⟨2, _⟩ =>
+    constructor
     · intro _
       exact hpt _ (Or.inr (Or.inr (by rw [hcoord 2 (-L / 2) y, neg_div, abs_neg, abs_of_pos (by linarith)])))
     · intro _
@@ -458,12 +474,12 @@ theorem single_face_loglog_stability_3D_H1 {X : Set R3} (hX : MeasurableSet X)
   set u := MathlibExt.Analysis.Scattering.PartialDataSingleFaceLoss3D.lossUnit L R
   have hu : 0 < u :=
     MathlibExt.Analysis.Scattering.PartialDataSingleFaceLoss3D.lossUnit_pos hRL
-  set capC := MathlibExt.Analysis.Scattering.PartialDataSingleFaceFrontStart3D.capConst 2
+  set capC : ℝ := MathlibExt.Analysis.Scattering.PartialDataSingleFaceToInterior3D.capConst 2
     (MathlibExt.Analysis.Scattering.PartialDataSingleFaceLoss3D.frontD L R)
     (MathlibExt.Analysis.Scattering.PartialDataSingleFaceLoss3D.frontK₁ L R)
     (MathlibExt.Analysis.Scattering.PartialDataSingleFaceLoss3D.frontVol L R
       (MathlibExt.Analysis.Scattering.PartialDataSingleFaceLoss3D.frontR₂ L R))
-  set B_cap := max (|capC| + 1) 1
+  set B_cap : ℝ := max (|capC| + 1) 1
   have hBcap : 0 < B_cap := lt_of_lt_of_le one_pos (le_max_right _ _)
   set δ_rate : ℝ := min 1 (min ((u / 4) ^ 2) (1 / B_cap ^ 2))
   have hδrate : 0 < δ_rate := lt_min one_pos (lt_min (by positivity) (by positivity))
@@ -582,8 +598,6 @@ theorem single_face_loglog_stability_3D_H1 {X : Set R3} (hX : MeasurableSet X)
         MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.weakAnisoDirichletLift_harmonic hL hc_min hc₂ hE₂ g⟩)
       ((mem_H10Box3_iff hL (U₂.1 - g.1)).mpr ⟨(U₂ - g).2,
         MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.weakAnisoDirichletLift_sub_mem hL hc_min hc₂ hE₂ g⟩)
-    rw [MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.weakAnisoDtNPairing_eq_left,
-      MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.weakAnisoDtNPairing_eq_left]
     have hg_norm : ‖g.1‖ = Real.sqrt (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.h1ValNormSq L g +
         MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.h1GradNormSq L g) := by
       have hsq := MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.h1_norm_sq_eq L g
@@ -595,6 +609,7 @@ theorem single_face_loglog_stability_3D_H1 {X : Set R3} (hX : MeasurableSet X)
         (MathlibExt.Analysis.Scattering.PartialDataSingleFaceLoss3D.lossR₀_lt hRL) y₀ hr0
       rw [← hsq, Real.sqrt_sq (norm_nonneg Φ)] at hle
       exact hle
+    change |h1AnisoBilin L (isoMat3 γ₁) U₁.1 Φ.1 - h1AnisoBilin L (isoMat3 γ₂) U₂.1 Φ.1| ≤ _
     calc |h1AnisoBilin L (isoMat3 γ₁) U₁.1 Φ.1 - h1AnisoBilin L (isoMat3 γ₂) U₂.1 Φ.1|
         ≤ ε * ‖g.1‖ * ‖Φ.1‖ := hstep
       _ ≤ ε * Real.sqrt (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.h1ValNormSq L g +
@@ -627,6 +642,7 @@ private lemma mem_H1DomSet_iff (Ω : Set R3) (U : H1DomAmbient Ω) :
       with x hx
     dsimp only [MathlibExt.Analysis.Scattering.DomainSobolevH1DtN3D.ibpTestLpDom]
     rw [hx, inner_vec_ibpTestVec]
+    rfl
   constructor
   · intro hU φ hφ hT j
     exact (hinner φ hφ hT.1 j).trans (hU φ hφ hT.1 hT.2 j)
@@ -689,12 +705,17 @@ private lemma schrodFormDom_eq_schrodBilinDom {Ω : Set R3} {q : R3 → ℝ}
   unfold schrodBilinDom
   congr 1
   · rw [MeasureTheory.L2.inner_def]
+    have hu := MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.gradProjCLM.coeFn_compLp u.1
+    have hv := MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.gradProjCLM.coeFn_compLp v.1
+    have hgp : ∀ w : EuclideanSpace ℝ (Fin 4),
+        (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.gradProjCLM w).ofLp =
+          fun i : Fin 3 => w i.succ := fun _ => rfl
     refine integral_congr_ae ?_
-    filter_upwards [MathlibExt.Analysis.Scattering.DomainSobolevH1DtN3D.h1GradLpDom_coeFn Ω u,
-      MathlibExt.Analysis.Scattering.DomainSobolevH1DtN3D.h1GradLpDom_coeFn Ω v] with x hu hv
-    rw [hu, hv, EuclideanSpace.inner_eq_star_dotProduct]
-    simp only [star_trivial, dotProduct, MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.gradProjCLM,
-      ContinuousLinearMap.coe_mk', LinearMap.coe_mk, AddHom.coe_mk, WithLp.ofLp_toLp]
+    filter_upwards [hu, hv] with x hux hvx
+    change ⟪(MathlibExt.Analysis.Scattering.DomainSobolevH1DtN3D.h1GradLpDom Ω u : R3 → EuclideanSpace ℝ (Fin 3)) x,
+      (MathlibExt.Analysis.Scattering.DomainSobolevH1DtN3D.h1GradLpDom Ω v : R3 → EuclideanSpace ℝ (Fin 3)) x⟫ = _
+    rw [hux, hvx, EuclideanSpace.inner_eq_star_dotProduct]
+    simp only [star_trivial, dotProduct, hgp]
     refine Finset.sum_congr rfl fun i _ => mul_comm _ _
   · refine integral_congr_ae ?_
     filter_upwards [hqL] with x hx
@@ -708,9 +729,9 @@ private lemma isDomWellPosed_of_challenge {Ω : Set R3} (hΩ : MeasurableSet Ω)
   let y : MathlibExt.Analysis.Scattering.DomainSobolevH1DtN3D.H10Dom hΩ :=
     (InnerProductSpace.toDual ℝ (MathlibExt.Analysis.Scattering.DomainSobolevH1DtN3D.H10Dom hΩ)).symm ℓ
   have hy_eq : ∀ v : MathlibExt.Analysis.Scattering.DomainSobolevH1DtN3D.H10Dom hΩ,
-      ⟪y.1.1, v.1.1⟫ = ℓ v := fun v => by
-    have h := InnerProductSpace.toDual_symm_apply (𝕜 := ℝ) (x := ℓ) (y := v)
-    simpa [y] using h
+      ⟪y.1.1, v.1.1⟫ = ℓ v := fun v =>
+    InnerProductSpace.toDual_symm_apply (𝕜 := ℝ)
+      (E := MathlibExt.Analysis.Scattering.DomainSobolevH1DtN3D.H10Dom hΩ) (y := ℓ) (x := v)
   obtain ⟨W, ⟨hW0, hW_eq⟩, hW_uniq⟩ := hwp y.1.1
   obtain ⟨hW_dom, hW_mem⟩ := (mem_H10DomSet_iff hΩ W).mp hW0
   refine ⟨⟨⟨W, hW_dom⟩, hW_mem⟩, fun v => ?_, fun w hw => ?_⟩
@@ -778,15 +799,19 @@ theorem spherical_isakov_partial_data_uniqueness_3D {Ω : Set R3} (hΩ : Measura
   let q₂L : Lp ℝ ⊤ (μDom Ω) := hm₂.toLp q₂
   have hq₁L : q₁L =ᵐ[μDom Ω] q₁ := hm₁.coeFn_toLp
   have hq₂L : q₂L =ᵐ[μDom Ω] q₂ := hm₂.coeFn_toLp
-  have hB₁ := isDomWellPosed_of_challenge hΩ hq₁L hwp₁
-  have hB₂ := isDomWellPosed_of_challenge hΩ hq₂L hwp₂
+  have hB₁ : MathlibExt.Analysis.Scattering.DomainSobolevH1DtN3D.IsDomWellPosedForm hΩ
+      (MathlibExt.Analysis.Scattering.DomainSobolevH1DtN3D.schrodFormDom Ω q₁L) :=
+    isDomWellPosed_of_challenge hΩ hq₁L hwp₁
+  have hB₂ : MathlibExt.Analysis.Scattering.DomainSobolevH1DtN3D.IsDomWellPosedForm hΩ
+      (MathlibExt.Analysis.Scattering.DomainSobolevH1DtN3D.schrodFormDom Ω q₂L) :=
+    isDomWellPosed_of_challenge hΩ hq₂L hwp₂
   refine MathlibExt.Analysis.Scattering.SphericalIsakovUniqueness3D.spherical_isakov_partial_data_uniqueness
     (hΩ := hΩ) hb hρ hΩc hcΩ hpS hpΩ hq₁m hq₂m hq₁M hq₂M hq₁L hq₂L (hB₁ := hB₁) (hB₂ := hB₂) ?_
   intro g hg h hh
   let U₁ := MathlibExt.Analysis.Scattering.DomainSobolevH1DtN3D.weakDirichletLiftDom hB₁ g
   let U₂ := MathlibExt.Analysis.Scattering.DomainSobolevH1DtN3D.weakDirichletLiftDom hB₂ g
-  rw [MathlibExt.Analysis.Scattering.DomainSobolevH1DtN3D.weakDtNPairingDom_eq_left,
-    MathlibExt.Analysis.Scattering.DomainSobolevH1DtN3D.weakDtNPairingDom_eq_left,
+  rw [MathlibExt.Analysis.Scattering.DomainSobolevH1DtN3D.weakDtNPairingDom_eq_left hB₁,
+    MathlibExt.Analysis.Scattering.DomainSobolevH1DtN3D.weakDtNPairingDom_eq_left hB₂,
     schrodFormDom_eq_schrodBilinDom hq₁L, schrodFormDom_eq_schrodBilinDom hq₂L]
   refine hdata g.1 h.1 U₁.1 U₂.1 (mem_H10DomOffSet_of_H10DomOff hb g hg)
     (mem_H10DomOffSet_of_H10DomOff hb h hh)
