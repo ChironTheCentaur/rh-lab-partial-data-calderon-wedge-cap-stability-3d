@@ -365,7 +365,7 @@ private lemma patchTest_vanishes_outside_front {R L : ℝ} (hR : 0 < R) (hRL : 2
     · rw [abs_mul, abs_inv, abs_of_pos hr0, inv_mul_eq_div, one_le_div hr0]
       have htri : |x 1| - |y₀.1| ≤ |x 1 - y₀.1| := abs_sub_abs_le_abs_sub _ _
       unfold MathlibExt.Analysis.Scattering.PartialDataSingleFaceLoss3D.frontR₃ at hy1
-      unfold MathlibExt.Analysis.Scattering.PartialDataSingleFaceLoss3D.lossUnit at hr
+      unfold MathlibExt.Analysis.Scattering.PartialDataSingleFaceLoss3D.lossUnit at hy1 hr
       linarith
   have hzero_y2 : ∀ x : R3, |x 2| = L / 2 →
       MathlibExt.Analysis.Scattering.SlabFacePairing3D.bumpTest r y₀.2 (x 2) = 0 := fun x hx => by
@@ -375,21 +375,21 @@ private lemma patchTest_vanishes_outside_front {R L : ℝ} (hR : 0 < R) (hRL : 2
     · rw [abs_mul, abs_inv, abs_of_pos hr0, inv_mul_eq_div, one_le_div hr0]
       have htri : |x 2| - |y₀.2| ≤ |x 2 - y₀.2| := abs_sub_abs_le_abs_sub _ _
       unfold MathlibExt.Analysis.Scattering.PartialDataSingleFaceLoss3D.frontR₃ at hy2
-      unfold MathlibExt.Analysis.Scattering.PartialDataSingleFaceLoss3D.lossUnit at hr
+      unfold MathlibExt.Analysis.Scattering.PartialDataSingleFaceLoss3D.lossUnit at hy2 hr
       linarith
   have hcoord : ∀ (j : Fin 3) (t : ℝ) (y : Fin 2 → ℝ),
       boxPoint b3 j t y j = t := fun j t y => by
     have h : ⟪b3 j, boxPoint b3 j t y⟫ = t := by
       change ⟪b3 j, b3.repr.symm (WithLp.toLp 2 (j.insertNth t y))⟫ = t
       rw [← b3.repr_apply_apply, LinearIsometryEquiv.apply_symm_apply]
-      exact Fin.insertNth_apply_same j t y
+      simp [Fin.insertNth_apply_same]
     simpa [b3, EuclideanSpace.basisFun_apply, EuclideanSpace.inner_single_left] using h
   have hother : ∀ (j : Fin 3) (t : ℝ) (y : Fin 2 → ℝ) (k : Fin 2),
       boxPoint b3 j t y (j.succAbove k) = y k := fun j t y k => by
     have h : ⟪b3 (j.succAbove k), boxPoint b3 j t y⟫ = y k := by
       change ⟪b3 (j.succAbove k), b3.repr.symm (WithLp.toLp 2 (j.insertNth t y))⟫ = y k
       rw [← b3.repr_apply_apply, LinearIsometryEquiv.apply_symm_apply]
-      exact Fin.insertNth_apply_succAbove j t y k
+      simp [Fin.insertNth_apply_succAbove]
     simpa [b3, EuclideanSpace.basisFun_apply, EuclideanSpace.inner_single_left] using h
   have hpt : ∀ x : R3, (x 0 = -L / 2 ∨ |x 1| = L / 2 ∨ |x 2| = L / 2) →
       MathlibExt.Analysis.Scattering.SlabFaceAssembly3D.patchTest L
@@ -404,9 +404,9 @@ private lemma patchTest_vanishes_outside_front {R L : ℝ} (hR : 0 < R) (hRL : 2
       rw [hzero_y2 x h2]; ring
   intro i y hy
   have hL : 0 < L := by linarith
-  match i with
-  | ⟨0, _⟩ =>
-    constructor
+  have hi : i = 0 ∨ i = 1 ∨ i = 2 := by fin_cases i <;> simp
+  rcases hi with rfl | rfl | rfl
+  · constructor
     · intro _
       exact hpt _ (Or.inl (hcoord 0 (-L / 2) y))
     · intro hnot
@@ -422,14 +422,12 @@ private lemma patchTest_vanishes_outside_front {R L : ℝ} (hR : 0 < R) (hRL : 2
         · exact absurd ⟨h0, by rwa [h1], by rwa [h2]⟩ hnot
         · exact hpt _ (Or.inr (Or.inr (by rw [h2]; exact le_antisymm hle2 (not_lt.mp h2lt))))
       · exact hpt _ (Or.inr (Or.inl (by rw [h1]; exact le_antisymm hle1 (not_lt.mp h1lt))))
-  | ⟨1, _⟩ =>
-    constructor
+  · constructor
     · intro _
       exact hpt _ (Or.inr (Or.inl (by rw [hcoord 1 (-L / 2) y, neg_div, abs_neg, abs_of_pos (by linarith)])))
     · intro _
       exact hpt _ (Or.inr (Or.inl (by rw [hcoord 1 (L / 2) y, abs_of_pos (by linarith)])))
-  | ⟨2, _⟩ =>
-    constructor
+  · constructor
     · intro _
       exact hpt _ (Or.inr (Or.inr (by rw [hcoord 2 (-L / 2) y, neg_div, abs_neg, abs_of_pos (by linarith)])))
     · intro _
@@ -542,7 +540,7 @@ theorem single_face_loglog_stability_3D_H1 {X : Set R3} (hX : MeasurableSet X)
               Real.sqrt_le_sqrt (hfr_le.trans ((min_le_right _ _).trans (min_le_right _ _)))
           _ = 1 / B_cap := by
               rw [Real.sqrt_div zero_le_one, Real.sqrt_one, Real.sqrt_sq hBcap.le]
-      have hc_le_B : capC + 1 ≤ B_cap := (add_le_add_right (le_abs_self capC) 1).trans (le_max_left _ _)
+      have hc_le_B : capC + 1 ≤ B_cap := le_trans (by linarith [le_abs_self capC]) (le_max_left _ _)
       have hsr0 : 0 ≤ Real.sqrt (MathlibExt.Analysis.Scattering.PartialDataSingleFaceLoss3D.faceRate L R ε) :=
         Real.sqrt_nonneg _
       have h1 : (capC + 1) * Real.sqrt (MathlibExt.Analysis.Scattering.PartialDataSingleFaceLoss3D.faceRate L R ε) ≤
@@ -712,8 +710,8 @@ private lemma schrodFormDom_eq_schrodBilinDom {Ω : Set R3} {q : R3 → ℝ}
           fun i : Fin 3 => w i.succ := fun _ => rfl
     refine integral_congr_ae ?_
     filter_upwards [hu, hv] with x hux hvx
-    change ⟪(MathlibExt.Analysis.Scattering.DomainSobolevH1DtN3D.h1GradLpDom Ω u : R3 → EuclideanSpace ℝ (Fin 3)) x,
-      (MathlibExt.Analysis.Scattering.DomainSobolevH1DtN3D.h1GradLpDom Ω v : R3 → EuclideanSpace ℝ (Fin 3)) x⟫ = _
+    change ⟪(MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.gradProjCLM.compLp u.1 : R3 → EuclideanSpace ℝ (Fin 3)) x,
+      (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.gradProjCLM.compLp v.1 : R3 → EuclideanSpace ℝ (Fin 3)) x⟫ = _
     rw [hux, hvx, EuclideanSpace.inner_eq_star_dotProduct]
     simp only [star_trivial, dotProduct, hgp]
     refine Finset.sum_congr rfl fun i _ => mul_comm _ _
