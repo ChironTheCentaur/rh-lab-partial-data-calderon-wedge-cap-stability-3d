@@ -1,0 +1,98 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: Partial-Data 3D Calderon Problem (Disjoint Tiny Patches, Plane+Cap Geometry, Log-Log Stability & Spherical Isakov)
+  description: 'Standalone Lean 4 (v4.36.0) + Mathlib formalization of four 3D partial-data Calderon milestones: arbitrarily tiny disjoint front-face patches with zero collar on two adjacent hidden faces, curved hidden plane plus spherical cap via Kelvin inversion, unconditional single-face log-log stability, and Isakov spherical partial-data uniqueness.'
+  authors:
+  - Skyler Niedzielski
+  license: Apache-2.0
+  responsible_maintainers:
+  - Skyler Niedzielski
+classification:
+  arxiv:
+  - math.AP
+  - math.FA
+  msc2020:
+  - 35R30
+  - 35J15
+  - 35B60
+sources:
+- title: The Calderon problem with partial data on manifolds and applications
+  authors:
+  - Carlos Kenig
+  - Mikko Salo
+  type: paper
+  location: Analysis & PDE 6 (2013), 2003-2048; doi:10.2140/apde.2013.6.2003
+  relationship: adapts
+  author_endorsement: n/a
+  note: Formalizes hybrid wedge/plane-and-cap partial-data 3D Calderon uniqueness from arbitrarily tiny disjoint open patches on the accessible face, with zero collar on hidden faces.
+- title: On uniqueness in the inverse conductivity problem with local data
+  authors:
+  - Victor Isakov
+  type: paper
+  location: Inverse Problems and Imaging 1 (2007), 95-105; doi:10.3934/ipi.2007.1.95
+  relationship: adapts
+  author_endorsement: n/a
+  note: Formalizes 3D spherical-boundary partial-data uniqueness for bounded measurable potentials via Kelvin reflection, spherical Carleman estimates, and weak H^1(Omega) DtN pairings.
+- title: Stability estimates for the inverse boundary value problem by partial Cauchy data
+  authors:
+  - Horst Heck
+  - Jenn-Nan Wang
+  type: paper
+  location: Inverse Problems 22 (2006), 1787-1796; doi:10.1088/0266-5611/22/5/015
+  relationship: adapts
+  author_endorsement: n/a
+  note: Formalizes unconditional single-face log-log stability in 3D via three-ball quantitative unique continuation and partial-to-full DtN loss estimates.
+completeness:
+  scope: complete
+  note: All 4 comparator theorems in Palomar/Solution.lean compile with zero sorry, zero native_decide, and strictly standard Lean axioms (propext, Classical.choice, Quot.sound).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+    models:
+    - Claude Opus
+    - Gemini
+    framework: Antigravity agentic Lean 4 workflow
+    tool_setup: Human-directed AI proof-engineering workflow using Lean 4.36.0 and Mathlib v4.36.0.
+    cost:
+      wall_time: not tracked
+      spend_usd: subscription-based
+      hardware: cloud Linux VM
+    prompting_notes: Formalized disjoint tiny-patch two-face no-collar uniqueness, Kelvin-inverted plane+cap uniqueness, unconditional single-face log-log stability, and Isakov spherical partial-data uniqueness.
+  spend_usd: subscription-based
+  notes: Directed and maintained by Skyler Niedzielski using AI coding agents.
+fidelity:
+  divergences: None between Palomar.Challenge and Palomar.Solution. All theorems are formulated with Mathlib-only weak Sobolev spaces and variational/weak DtN pairings.
+review:
+  status: self-assessed
+  reviewers:
+  - Skyler Niedzielski
+  notes: Verified from scratch under Lean 4.36.0 / Mathlib v4.36.0 with zero sorry and strictly standard axioms.
+alignment:
+  namespace: PartialDataCalderonWedgeCapStability3DChallenge
+  statements:
+  - source: Two-face no-collar 3D Calderon uniqueness from two tiny disjoint front patches
+    lean: PartialDataCalderonWedgeCapStability3DChallenge.tiny_patch_two_face_no_collar_calderon_3D_H1
+    module: Palomar.Solution
+    status: proved
+    note: Bridges Mathlib-only patch DtN to TinyPatchTwoFaceNoCollarCalderon3D.tiny_patch_two_face_no_collar_calderon_3D_H1.
+  - source: Curved hidden plane + spherical cap 3D Calderon uniqueness from two tiny disjoint patches
+    lean: PartialDataCalderonWedgeCapStability3DChallenge.plane_cap_tiny_patch_calderon_3D_interior
+    module: Palomar.Solution
+    status: proved
+    note: Delegates directly to PlaneCapTinyPatchCalderon3D.plane_cap_tiny_patch_calderon_3D_interior.
+  - source: Unconditional single-face log-log stability for the 3D Calderon problem
+    lean: PartialDataCalderonWedgeCapStability3DChallenge.single_face_loglog_stability_3D_H1
+    module: Palomar.Solution
+    status: proved
+    note: Bridges front-face H^1 operator-norm DtN error to PartialDataSingleFaceLoss3D.single_face_loglog_stability_3D.
+  - source: Isakov (2007) spherical partial-data 3D Calderon uniqueness
+    lean: PartialDataCalderonWedgeCapStability3DChallenge.spherical_isakov_partial_data_uniqueness_3D
+    module: Palomar.Solution
+    status: proved
+    note: Bridges Mathlib-only H^1(Omega) Schrödinger form and partial DtN to SphericalIsakovUniqueness3D.spherical_isakov_partial_data_uniqueness.
+acknowledgements: Built on Lean 4 (v4.36.0) and Mathlib (v4.36.0); includes upstream Apache-2.0 helper modules from facebookresearch/atlas-lean (see NOTICE and LICENSE.atlas).
+related_formalizations: []

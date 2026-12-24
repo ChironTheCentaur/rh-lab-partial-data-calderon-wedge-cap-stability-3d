@@ -1,0 +1,12 @@
+/-
+Copyright 2026 Skyler Niedzielski.
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+-/
+module
+
+public import Palomar.Solution
+
+#print axioms PartialDataCalderonWedgeCapStability3DChallenge.tiny_patch_two_face_no_collar_calderon_3D_H1
+#print axioms PartialDataCalderonWedgeCapStability3DChallenge.plane_cap_tiny_patch_calderon_3D_interior
+#print axioms PartialDataCalderonWedgeCapStability3DChallenge.single_face_loglog_stability_3D_H1
+#print axioms PartialDataCalderonWedgeCapStability3DChallenge.spherical_isakov_partial_data_uniqueness_3D

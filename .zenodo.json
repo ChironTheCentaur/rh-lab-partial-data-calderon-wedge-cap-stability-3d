@@ -1,0 +1,21 @@
+{
+  "title": "Partial-Data 3D Calderon Problem: Disjoint Tiny Patches, Plane+Cap Geometry, Log-Log Stability & Spherical Isakov (Lean 4)",
+  "upload_type": "software",
+  "description": "Machine-checked Lean 4.36.0 formalization of disjoint tiny-patch two-face no-collar 3D Calderon uniqueness, curved hidden plane + spherical cap uniqueness via Kelvin inversion, unconditional single-face log-log stability, and Isakov spherical partial-data uniqueness.",
+  "creators": [
+    {
+      "name": "Niedzielski, Skyler"
+    }
+  ],
+  "license": "Apache-2.0",
+  "keywords": [
+    "Lean 4",
+    "Calderon problem",
+    "partial data",
+    "Isakov spherical boundary",
+    "Kenig-Salo",
+    "log-log stability",
+    "inverse problems",
+    "formal verification"
+  ]
+}
