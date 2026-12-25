@@ -142,9 +142,15 @@ def IsSchrodWellPosedDom (Ω : Set R3) (q : R3 → ℝ) : Prop :=
     ∀ V ∈ H10DomSet Ω, schrodBilinDom Ω q W V = ⟪F, V⟫
 
 /-- **Two-Face No-Collar 3D Calderón Uniqueness from Two Arbitrarily Tiny Disjoint Front Patches:**
-Dirichlet data supported in an arbitrary open patch `ΓD` and Neumann test data in `ΓN` (even
-disjoint!) meeting `OpenFrontFace3D L`, with zero collar on two adjacent hidden faces
-`{x 1 = -L/2}` and `{x 2 = -L/2}` and their edge, uniquely determine `γ₁ = γ₂` on `closedBox3 L`. -/
+for `C²` conductivities `γ₁, γ₂` with uniform positive bounds `0 < c_min ≤ γᵢ ≤ C_max`, the two
+adjacent hidden faces `{x 1 = -L/2}` and `{x 2 = -L/2}` (and their common edge) are exempt from
+the prescribed collar; instead, both conductivities satisfy zero normal derivatives
+`fderiv ℝ γᵢ x (b3 1) = 0` on `{x 1 = -L/2}` and `fderiv ℝ γᵢ x (b3 2) = 0` on `{x 2 = -L/2}`,
+and under `HasWedgeCollar L δ γᵢ` both equal `1` wherever `-L/2 ≤ x 1`, `-L/2 ≤ x 2`, and at least
+one of `|x 0| ≥ L/2 - δ`, `x 1 ≥ L/2 - δ`, or `x 2 ≥ L/2 - δ` holds (the remaining 4-face δ-collar).
+Equal weak `H¹` DtN pairings `HasEqualWeakH1PatchAnisoDtN` for `C²` Dirichlet/Neumann data supported
+on arbitrary open patches `ΓD, ΓN` (possibly disjoint) meeting `OpenFrontFace3D L` force
+`γ₁ = γ₂` on `closedBox3 L`. -/
 theorem tiny_patch_two_face_no_collar_calderon_3D_H1
     {L δ c_min C_max : ℝ} (hL : 0 < L) (hδ : 0 < δ) (hδL : δ < L / 2)
     (hc_min : 0 < c_min) (hc_le : c_min ≤ C_max)
@@ -164,9 +170,16 @@ theorem tiny_patch_two_face_no_collar_calderon_3D_H1
   sorry
 
 /-- **Curved Hidden Plane + Spherical Cap 3D Calderón Uniqueness from Two Tiny Disjoint Patches:**
-on the inverted curvilinear box inside `B(0, s)` bounded by a hidden plane `x 1 = 0` and a hidden
-spherical cap `‖x‖ = s` (with Robin condition `x · ∇γ = -γ`), equal variational DtN pairings on
-two arbitrarily tiny open patches `ΓD, ΓN` meeting `capFrontFace (-s) r L b₀` force `γ₁ = γ₂`. -/
+on the Kelvin-inverted curvilinear cube `capDomain (-s) r L b₀ ⊆ B(0, s)` bounded by a hidden plane
+`{x 1 = 0}` and hidden spherical cap `{‖x‖ = s}`, suppose positive `C²` conductivities `γ₁, γ₂`
+satisfy three boundary/collar conditions: (1) vanishing planar normal derivative
+`fderiv ℝ γᵢ x (EuclideanSpace.single 1 1) = 0` on `capNbhd (-s) r L b₀ ∩ {x 1 = 0}`;
+(2) spherical Robin condition `fderiv ℝ γᵢ x x = -γᵢ x` on `capNbhd (-s) r L b₀ ∩ {‖x‖ = s}`; and
+(3) prescribed conductivity `γᵢ (capMap (-s) r L b₀ z) = invFactor (capPole (-s)) r (capMap (-s) r L b₀ z)`
+on the Kelvin-transformed 4-face δ-collar (`z ∈ ball 0 L`, `-L/2 ≤ z 1`, `-L/2 ≤ z 2`,
+`|z 0| ≥ L/2 - δ ∨ z 1 ≥ L/2 - δ ∨ z 2 ≥ L/2 - δ`). Equal variational DtN pairings `capVarPair`
+for `C²` data vanishing on `capBoundary` outside open patches `ΓD, ΓN` meeting `capFrontFace`
+force `γ₁ = γ₂` on `capMap (-s) r L b₀ '' closedBox3 L`. -/
 theorem plane_cap_tiny_patch_calderon_3D_interior {s r L δ b₀ : ℝ} (hs : 0 < s) (hr : r ≠ 0)
     (hL : 0 < L) (hδ : 0 < δ) (hδL : δ < L / 2) (hb : 2 * L < |b₀|)
     {γ₁ γ₂ : R3 → ℝ} (hγ₁ : ContDiff ℝ 2 γ₁) (hγ₂ : ContDiff ℝ 2 γ₂)
@@ -193,10 +206,15 @@ theorem plane_cap_tiny_patch_calderon_3D_interior {s r L δ b₀ : ℝ} (hs : 0 
   sorry
 
 /-- **Unconditional Single-Face Log-Log Stability for the 3D Calderón Problem (Heck–Wang):**
-for fixed geometric and a priori Sobolev bounds `(R, L, c_min, C_max, M₁, M, α, S_H)`, there exist
-`C > 0` and `ε₀ ∈ (0, 1)` such that whenever two `C²` conductivities supported in `X ⊆ B̄(0, R)`
-have front-face weak `H¹` DtN operator-norm difference `≤ ε < ε₀`,
-`‖γ₁ - γ₂‖_{L²(Q_L)} ≤ C · (log log (1/ε))^{-2α/(2α+3)}`. -/
+for fixed `(R, L, c_min, C_max, M₁, M, α, S_H)` with `2 * R < L`, there exist `C > 0` and
+`ε₀ ∈ (0, 1)` such that whenever positive `C²` conductivities `γ₁, γ₂` have deviations `γᵢ - 1`
+supported in `X ⊆ closedBall 0 R` (so `γᵢ = 1` outside `X`) and satisfy the uniform a priori bounds
+`0 < c_min ≤ γᵢ ≤ C_max`, first-partial bound `|fderiv ℝ γᵢ x (b3 j)| ≤ M₁` on `Q_L`, pointwise
+potential bound `‖liouvillePotentialReal γᵢ x‖ ≤ M`, and Fourier `H^α` integrability & bound
+`∫ ‖ζ‖^{2α} ‖𝓕(liouvillePotentialReal γᵢ)(ζ)‖² ≤ S_H²`, and their weak `H¹` bilinear pairings
+differ by at most `ε * ‖G‖ * ‖Φ‖` (scaled by ambient `L²(Q_L; ℝ⁴)` jet norms `‖G‖, ‖Φ‖`) over all
+Dirichlet inputs `G ∈ H1Box3 L` and all `C²` Neumann tests `φ` (jet `Φ`) vanishing on
+`∂Q_L \ OpenFrontFace3D L`, then `‖γ₁ - γ₂‖_{L²(Q_L)} ≤ C · (log log (1/ε))^{-2α/(2α+3)}`. -/
 theorem single_face_loglog_stability_3D_H1 {X : Set R3} (hX : MeasurableSet X)
     {R L c_min C_max M₁ M α S_H : ℝ}
     (hR : 0 < R) (hXsub : X ⊆ closedBall (0 : R3) R) (hRL : 2 * R < L)
@@ -225,10 +243,16 @@ theorem single_face_loglog_stability_3D_H1 {X : Set R3} (hX : MeasurableSet X)
           C * Real.log (Real.log (1 / ε)) ^ (-(2 * α / (2 * α + 3))) := by
   sorry
 
-/-- **Isakov (2007) Spherical Partial-Data 3D Calderón Uniqueness:**
-for a bounded measurable domain `Ω ⊆ ball c ρ` with `c, p ∉ closure Ω` (`p ∈ sphere c ρ`),
-bounded measurable potentials `q₁, q₂` with well-posed weak `H¹(Ω)` Schrödinger forms and equal
-partial Dirichlet-to-Neumann pairings on traces vanishing on `sphere c ρ` satisfy `q₁ =ᵐ q₂` on `Ω`. -/
+/-- **Isakov (2007) Spherical Partial-Data 3D Calderón Uniqueness (Measurable-Set Jet Formulation):**
+for any bounded measurable set `Ω ⊆ ball c ρ` (`ρ > 0`, with NO openness assumption on `Ω` and NO
+requirement that `closure Ω` meet `sphere c ρ`) satisfying `c, p ∉ closure Ω` with `p ∈ sphere c ρ`,
+and bounded measurable potentials `q₁, q₂` with well-posed Schrödinger forms `IsSchrodWellPosedDom Ω qᵢ`,
+the partial-data hypothesis is formulated directly in `L²(Ω; ℝ⁴)` jet spaces rather than via a
+boundary trace operator: both data arguments `G, H` lie in `H10DomOffSet Ω (sphere c ρ)` (the
+closed span of jets of `C²` functions whose topological support is disjoint from `sphere c ρ`),
+solutions satisfy `Uᵢ ∈ H1DomSet Ω`, `Uᵢ - G ∈ H10DomSet Ω`, and `schrodBilinDom Ω qᵢ Uᵢ E = 0` for
+all `E ∈ H10DomSet Ω` (note that if `Ω` has empty interior, `H10DomSet Ω` reduces to `{0}` and
+`Uᵢ = G`). Equal pairings `schrodBilinDom Ω q₁ U₁ H = schrodBilinDom Ω q₂ U₂ H` imply `q₁ =ᵐ q₂` on `Ω`. -/
 theorem spherical_isakov_partial_data_uniqueness_3D {Ω : Set R3} (hΩ : MeasurableSet Ω)
     (hb : Bornology.IsBounded Ω) {c p : R3} {ρ : ℝ} (hρ : 0 < ρ)
     (hΩc : Ω ⊆ Metric.ball c ρ) (hcΩ : c ∉ closure Ω)

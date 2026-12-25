@@ -2,7 +2,7 @@
 version: v0.4
 project:
   name: Partial-Data 3D Calderon Problem (Disjoint Tiny Patches, Plane+Cap Geometry, Log-Log Stability & Spherical Isakov)
-  description: 'Standalone Lean 4 (v4.36.0) + Mathlib formalization of four 3D partial-data Calderon milestones: arbitrarily tiny disjoint front-face patches with zero collar on two adjacent hidden faces, curved hidden plane plus spherical cap via Kelvin inversion, unconditional single-face log-log stability, and Isakov spherical partial-data uniqueness.'
+  description: 'Standalone Lean 4 (v4.36.0) + Mathlib formalization of four 3D partial-data Calderon theorems: (1) cube uniqueness from two arbitrarily tiny (possibly disjoint) open front-face patches with zero collar on the two adjacent hidden faces {x_1 = -L/2} and {x_2 = -L/2} (zero normal derivatives there, uniform positive bounds 0 < c_min <= gamma_i <= C_max, and gamma_i = 1 on the remaining four-face delta-collar HasWedgeCollar); (2) Kelvin-inverted curvilinear cube uniqueness with hidden plane {x_1 = 0} (zero planar normal derivative), hidden spherical cap {||x|| = s} (Robin condition x . grad gamma_i = -gamma_i), and prescribed Kelvin-transformed four-face delta-collar from tiny open front-face patches via variational DtN pairings; (3) unconditional log-log stability for C^2 conductivities with deviations gamma_i - 1 supported in X subset closedBall 0 R under explicit ellipticity, first-derivative, Liouville-potential, and Fourier H^alpha bounds, measured over all Dirichlet inputs G in H1Box3 L and C^2 Neumann tests phi vanishing outside OpenFrontFace3D L scaled by ambient jet norms ||G|| * ||Phi||; and (4) measurable-set jet-space spherical partial-data uniqueness on bounded measurable Omega subset ball c rho (with c, p not in closure Omega, p in sphere c rho, no openness assumption, and both data arguments in the closed jet span H10DomOffSet Omega (sphere c rho)).'
   authors:
   - Skyler Niedzielski
   license: Apache-2.0
@@ -25,7 +25,7 @@ sources:
   location: Analysis & PDE 6 (2013), 2003-2048; doi:10.2140/apde.2013.6.2003
   relationship: adapts
   author_endorsement: n/a
-  note: Formalizes hybrid wedge/plane-and-cap partial-data 3D Calderon uniqueness from arbitrarily tiny disjoint open patches on the accessible face, with zero collar on hidden faces.
+  note: 'Adapts the Kenig-Salo partial-data framework (which combines reflection/Carleman orthogonality for domains with flat or spherical inaccessible boundary components with Runge approximation on accessible boundary pieces) to two distinct theorems whose specific cube/Kelvin geometries and boundary conditions belong to the present development: (a) for tiny_patch_two_face_no_collar_calderon_3D_H1, we formulate a cube Q_L whose two adjacent hidden faces {x_1 = -L/2} and {x_2 = -L/2} (and their edge) are exempt from a collar, imposing zero normal derivatives on both hidden planes for both C^2 conductivities (0 < c_min <= gamma_i <= C_max), gamma_i = 1 on the remaining four-face delta-collar HasWedgeCollar L delta gamma_i, and equal weak H^1 DtN pairings on two arbitrary open patches GammaD, GammaN meeting OpenFrontFace3D L (handled via two-plane reflection and Runge localization); (b) for plane_cap_tiny_patch_calderon_3D_interior, we apply Kelvin inversion to map Q_L onto capDomain (-s) r L b_0 subset B(0, s), imposing zero planar normal derivative on capNbhd cap {x_1 = 0}, spherical Robin condition x . grad gamma_i = -gamma_i on capNbhd cap {||x|| = s}, prescribed invFactor values on the Kelvin-transformed four-face delta-collar, and equal variational DtN pairings capVarPair on tiny open patches meeting capFrontFace.'
 - title: On uniqueness in the inverse conductivity problem with local data
   authors:
   - Victor Isakov
@@ -33,7 +33,7 @@ sources:
   location: Inverse Problems and Imaging 1 (2007), 95-105; doi:10.3934/ipi.2007.1.95
   relationship: adapts
   author_endorsement: n/a
-  note: Formalizes 3D spherical-boundary partial-data uniqueness for bounded measurable potentials via Kelvin reflection, spherical Carleman estimates, and weak H^1(Omega) DtN pairings.
+  note: Adapts Isakov's spherical reflection partial-data uniqueness argument to a bounded measurable set Omega subset ball c rho (c, p not in closure Omega, p in sphere c rho, with no openness assumption on Omega and no requirement that closure Omega meet sphere c rho) for bounded measurable potentials q_1, q_2 with well-posed Schrodinger forms IsSchrodWellPosedDom Omega q_i; rather than introducing a boundary trace operator, the partial-data hypothesis is stated directly in L^2(Omega; R^4) jet spaces with both data arguments G, H in the closed span H10DomOffSet Omega (sphere c rho) of smooth jets supported away from sphere c rho and interior test space H10DomSet Omega (noting that H10DomSet Omega collapses to {0} when Omega has empty interior).
 - title: Stability estimates for the inverse boundary value problem by partial Cauchy data
   authors:
   - Horst Heck
@@ -42,7 +42,7 @@ sources:
   location: Inverse Problems 22 (2006), 1787-1796; doi:10.1088/0266-5611/22/5/015
   relationship: adapts
   author_endorsement: n/a
-  note: Formalizes unconditional single-face log-log stability in 3D via three-ball quantitative unique continuation and partial-to-full DtN loss estimates.
+  note: Adapts Heck-Wang's partial-data log-log stability framework to positive C^2 conductivities whose deviations gamma_i - 1 are supported in X subset closedBall 0 R (2R < L) with uniform bounds 0 < c_min <= gamma_i <= C_max, |d_j gamma_i| <= M_1 on Q_L, ||liouvillePotentialReal gamma_i|| <= M, and Fourier H^alpha energy <= S_H^2; the data error quantifies over all Dirichlet inputs G in H1Box3 L and all C^2 Neumann tests phi vanishing on dQ_L \ OpenFrontFace3D L, scaled by ambient L^2(Q_L; R^4) jet norms ||G|| * ||Phi||.
 completeness:
   scope: complete
   note: All 4 comparator theorems in Palomar/Solution.lean compile with zero sorry, zero native_decide, and strictly standard Lean axioms (propext, Classical.choice, Quot.sound).
@@ -61,11 +61,11 @@ automation:
       wall_time: not tracked
       spend_usd: subscription-based
       hardware: cloud Linux VM
-    prompting_notes: Formalized disjoint tiny-patch two-face no-collar uniqueness, Kelvin-inverted plane+cap uniqueness, unconditional single-face log-log stability, and Isakov spherical partial-data uniqueness.
+    prompting_notes: Formalized disjoint tiny-patch two-face no-collar uniqueness, Kelvin-inverted plane+cap uniqueness, unconditional single-face log-log stability, and Isakov spherical partial-data uniqueness in Mathlib-only weak/variational jet spaces.
   spend_usd: subscription-based
   notes: Directed and maintained by Skyler Niedzielski using AI coding agents.
 fidelity:
-  divergences: None between Palomar.Challenge and Palomar.Solution. All theorems are formulated with Mathlib-only weak Sobolev spaces and variational/weak DtN pairings.
+  divergences: 'None between Palomar.Challenge and Palomar.Solution. Relative to classical PDE statements using boundary trace spaces on smooth open domains: (1) tiny_patch_two_face_no_collar_calderon_3D_H1 imposes zero normal derivatives on {x_1 = -L/2} and {x_2 = -L/2} plus HasWedgeCollar on the remaining four-face delta-collar; (2) plane_cap_tiny_patch_calderon_3D_interior imposes planar zero normal derivative, spherical Robin condition, and Kelvin-transformed four-face delta-collar with variational pairings capVarPair; (3) single_face_loglog_stability_3D_H1 quantifies over all Dirichlet inputs G in H1Box3 L and restricts only the C^2 Neumann test phi to OpenFrontFace3D L with ambient jet-norm scaling ||G|| * ||Phi||; and (4) spherical_isakov_partial_data_uniqueness_3D is formulated for any bounded measurable Omega subset ball c rho directly in L^2(Omega; R^4) jet spaces H10DomOffSet Omega (sphere c rho) and H10DomSet Omega (which reduces to {0} if Omega has empty interior) without a boundary trace operator.'
 review:
   status: self-assessed
   reviewers:
